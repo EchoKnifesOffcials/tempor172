@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Untitled Project</title><meta name="title" content="Untitled Project"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROOT::WIFI_SCAN</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #050505;
+            color: #b8b8b8;
+            font-family: 'Courier New', Courier, monospace;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.2rem;
+        }
+
+        .terminal {
+            max-width: 960px;
+            width: 100%;
+            background: #0a0a0a;
+            border: 1px solid #222;
+            box-shadow: 0 0 40px rgba(0, 255, 0, 0.02), inset 0 0 30px rgba(0,0,0,0.9);
+            padding: 2rem 2rem 2.2rem;
+            border-radius: 6px;
+            position: relative;
+        }
+
+        .terminal::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 2px, transparent 2px, transparent 6px);
+            pointer-events: none;
+            border-radius: 6px;
+            z-index: 2;
+        }
+
+        .terminal::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.6) 95%);
+            pointer-events: none;
+            border-radius: 6px;
+            z-index: 1;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            border-bottom: 1px solid #1a1a1a;
+            padding-bottom: 0.6rem;
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 3;
+        }
+
+        .header h1 {
+            font-weight: 400;
+            font-size: 1.5rem;
+            letter-spacing: 3px;
+            color: #c8c8c8;
+            text-shadow: 0 0 6px #1a1a1a;
+        }
+
+        .header h1 span {
+            color: #555;
+        }
+
+        .status {
+            font-size: 0.7rem;
+            background: #0e0e0e;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            border: 1px solid #222;
+            color: #7a7a7a;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .status i {
+            font-style: normal;
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #2a2a2a;
+            border-radius: 50%;
+            margin-right: 8px;
+            box-shadow: 0 0 6px #222;
+        }
+
+        .section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #4a4a4a;
+            margin: 1.2rem 0 0.6rem 0.2rem;
+            border-bottom: 1px solid #141414;
+            padding-bottom: 0.3rem;
+            position: relative;
+            z-index: 3;
+        }
+
+        .network-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            position: relative;
+            z-index: 3;
+        }
+
+        .network-card {
+            background: #0c0c0c;
+            border-left: 3px solid #222;
+            padding: 0.6rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            border-radius: 0 4px 4px 0;
+            border-bottom: 1px solid #111;
+            transition: 0.1s ease;
+        }
+
+        .network-card:hover {
+            background: #111;
+            border-left-color: #3a3a3a;
+        }
+
+        .network-name {
+            font-size: 1rem;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+            color: #c0c0c0;
+            min-width: 200px;
+        }
+
+        .network-name .connected {
+            font-size: 0.55rem;
+            color: #4a4a4a;
+            margin-left: 10px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            border: 1px solid #1a1a1a;
+            padding: 0.05rem 0.6rem;
+            border-radius: 30px;
+            background: #0a0a0a;
+        }
+
+        .network-pass {
+            font-family: 'Courier New', monospace;
+            background: #080808;
+            padding: 0.15rem 0.9rem;
+            border-radius: 40px;
+            border: 1px solid #1f1f1f;
+            color: #a8a8a8;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+            word-break: break-all;
+        }
+
+        .network-type {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            background: #0d0d0d;
+            padding: 0.1rem 0.8rem;
+            border-radius: 40px;
+            color: #5a5a5a;
+            border: 1px solid #1a1a1a;
+            letter-spacing: 0.8px;
+        }
+
+        .footer-stats {
+            margin-top: 2rem;
+            border-top: 1px solid #141414;
+            padding-top: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: #3a3a3a;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 3;
+        }
+
+        .footer-stats span {
+            background: #080808;
+            padding: 0.1rem 1rem;
+            border-radius: 30px;
+            border: 1px solid #161616;
+        }
+
+        .blink {
+            animation: blink 1.8s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.15; }
+        }
+
+        .cursor-symbol {
+            color: #4a4a4a;
+            font-size: 0.8rem;
+            margin-right: 6px;
+        }
+
+        .add-network {
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            border: 1px dashed #1f1f1f;
+            border-radius: 4px;
+            color: #4a4a4a;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+            background: #080808;
+            position: relative;
+            z-index: 3;
+        }
+
+        @media (max-width: 750px) {
+            .terminal {
+                padding: 1.2rem;
+            }
+            .network-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.3rem;
+                padding: 0.6rem 0.8rem;
+            }
+            .network-name {
+                min-width: unset;
+                width: 100%;
+            }
+            .network-pass {
+                width: 100%;
+            }
+            .header h1 {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+
+
+    <div class="terminal">
+        <div class="header">
+            <h1><span>$</span> WIFI::SCAN <span style="font-size:0.7rem; color:#333;">[v3.0]</span></h1>
+            <div class="status"><i></i>  █  MONITORING</div>
+        </div>
+
+        <!-- SAVED NETWORKS -->
+        <div class="section-title">▼ saved networks</div>
+        <div class="network-grid">
+            <div class="network-card">
+                <div class="network-name">
+                    <span class="cursor-symbol">&gt;</span> BED_Faculty 2.4/5GHz
+                    <span class="connected">connected</span>
+                </div>
+                <div class="network-pass">B@SICED1932</div>
+                <div class="network-type">WPA2</div>
+            </div>
+
+            <div class="network-card">
+                <div class="network-name">
+                    <span class="cursor-symbol">&gt;</span> AdUNet Employee5Ghz 5GHz
+                </div>
+                <div class="network-pass">emp5G#2024</div>
+                <div class="network-type">WPA2</div>
+            </div>
+        </div>
+
+        <!-- AVAILABLE NETWORKS -->
+        <div class="section-title">▼ available networks  <span style="color:#333; font-size:0.6rem;">[refresh]</span></div>
+        <div class="network-grid">
+            <div class="network-card">
+                <div class="network-name">
+                    <span class="cursor-symbol">&gt;</span> ADU-ED 2.4/5GHz
+                </div>
+                <div class="network-pass">edu@access2024</div>
+                <div class="network-type">WPA2</div>
+            </div>
+
+            <div class="network-card">
+                <div class="network-name">
+                    <span class="cursor-symbol">&gt;</span> AdUNet Employee2.4Ghz
+                </div>
+                <div class="network-pass">emp2.4#2024</div>
+                <div class="network-type">WPA2</div>
+            </div>
+
+            <div class="network-card">
+                <div class="network-name">
+                    <span class="cursor-symbol">&gt;</span> IT CENTER 2.4/5GHz
+                </div>
+                <div class="network-pass">itcenter@secure</div>
+                <div class="network-type">WPA2</div>
+            </div>
+
+            <div class="network-card">
+                <div class="network-name">
+                    <span class="cursor-symbol">&gt;</span> STUDENT MOBILITY 2.4/5GHz
+                </div>
+                <div class="network-pass">student@mobility</div>
+                <div class="network-type">WPA2</div>
+            </div>
+
+            <div class="network-card">
+                <div class="network-name">
+                    <span class="cursor-symbol">&gt;</span> Free.wifi.ng.8-OLIVEIRA
+                </div>
+                <div class="network-pass">oliveira@free</div>
+                <div class="network-type">OPEN</div>
+            </div>
+
+            <div class="network-card">
+                <div class="network-name">
+                    <span class="cursor-symbol">&gt;</span> JP_AVR
+                </div>
+                <div class="network-pass">jpavr#2024</div>
+                <div class="network-type">WPA</div>
+            </div>
+
+            <div class="network-card">
+                <div class="network-name">
+                    <span class="cursor-symbol">&gt;</span> Ma-anne Bldg. 3rd Floor Male
+                </div>
+                <div class="network-pass">maanne@3rd</div>
+                <div class="network-type">WPA2</div>
+            </div>
+
+            <div class="network-card">
+                <div class="network-name">
+                    <span class="cursor-symbol">&gt;</span> ZTE_2.4G_teK6kd
+                </div>
+                <div class="network-pass">zte@teK6kd</div>
+                <div class="network-type">WPA2</div>
+            </div>
+
+            <!-- KGB SURVEILLANCE SATELLITE -->
+            <div class="network-card">
+                <div class="network-name">
+                    <span class="cursor-symbol">&gt;</span> KGB SURVEILLANCE SATELLITE
+                </div>
+                <div class="network-pass">12345678</div>
+                <div class="network-type">WPA3</div>
+            </div>
+        </div>
+
+        <!-- ADD NETWORK -->
+        <div class="add-network">[ + add network ]</div>
+
+        <div class="footer-stats">
+            <span>⚡ 11 networks · 2 saved · 9 available</span>
+            <span class="blink">●  SCANNING  ·  AES</span>
+            <span>⌨️  last scan: 14:01:00</span>
+        </div>
+    </div>
+
+<script src="./script.js"></script></body></html>
